@@ -1,5 +1,5 @@
 /*
- * private-tests.js: unit tests for js/private-credit.js (CreditLens Private).
+ * private-tests.js: unit tests for js/private-credit.js (CreditLens).
  * Uses the small test kit from tests.js.
  */
 (function () {

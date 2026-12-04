@@ -1,5 +1,5 @@
 /*
- * private-borrowers.js: sample private borrowers for CreditLens Private.
+ * private-borrowers.js: sample private borrowers for CreditLens.
  * These companies and their owners are FICTIONAL. Figures are in $ millions.
  * Each one teaches a different lesson about lending to private companies.
  */

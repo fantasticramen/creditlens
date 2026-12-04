@@ -1,5 +1,5 @@
 /*
- * private-credit.js: the math for CreditLens Private (lending to private companies).
+ * private-credit.js: the math for CreditLens (lending to private companies).
  *
  * Pure functions only (numbers in, numbers out), so it is easy to test (see tests.html).
  * All money figures are in $ millions. Rates and percentages are decimals (0.09 = 9%).

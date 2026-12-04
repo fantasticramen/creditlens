@@ -1,5 +1,5 @@
 /*
- * private-app.js: connects the CreditLens Private page to the math in private-credit.js.
+ * private-app.js: connects the CreditLens page to the math in private-credit.js.
  * Editable tables are built once per borrower; render() recalculates and redraws the outputs.
  */
 (function () {
@@ -527,14 +527,14 @@
     const rows = PC.buildTemplateRows(state.b);
     const wb = XLSX.utils.book_new();
     const instructions = [
-      ['CreditLens Private: borrower template'],
+      ['CreditLens: borrower template'],
       [''],
       ['1. Fill in the Borrower, Financials and Add-backs sheets. Figures are in $ millions.'],
       ['2. Financials: one column per period, oldest first. Name the last column "LTM ..." if it is the last twelve months.'],
       ['3. Add-backs: pick a category from this list: ' + Object.keys(PC.ADDBACK_CATEGORIES).map(function (k) { return PC.ADDBACK_CATEGORIES[k].label; }).join('; ') + '.'],
       ['   Leave the haircut blank to use the default for the category.'],
       ['4. Industry options: ' + Object.keys(PC.INDUSTRIES).map(function (k) { return PC.INDUSTRIES[k].label; }).join('; ') + '.'],
-      ['5. Save, then click "Upload Excel" on the CreditLens Private page. The file is read in your browser and never uploaded to a server.'],
+      ['5. Save, then click "Upload Excel" on the CreditLens page. The file is read in your browser and never uploaded to a server.'],
     ];
     XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(instructions), 'Instructions');
     const widths = { Borrower: [38, 40], Financials: [24, 14, 14, 14, 14, 14], 'Add-backs': [50, 38, 14, 26] };
