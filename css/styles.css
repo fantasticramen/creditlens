@@ -240,6 +240,58 @@ abbr.help {
 #memo-body p, #memo-body li { font-size: 14px; }
 #memo-body ul { padding-left: 20px; margin: 4px 0; }
 
+/* ---------- Private credit page ---------- */
+.site-nav a.nav-switch { border: 1px solid rgba(255, 255, 255, 0.5); font-weight: 600; }
+.btn.secondary { background: #fff; color: var(--accent); }
+.btn.secondary:hover { background: var(--accent-soft); filter: none; }
+.file-btn { display: inline-block; }
+.actions.tight { margin-top: 6px; }
+.excel-box {
+  border: 1px dashed var(--border); border-radius: 8px; padding: 10px 12px; margin-bottom: 14px;
+  background: #fbfcfe; font-size: 14px;
+}
+.excel-box .hint { margin: 2px 0 0; }
+#upload-status { overflow-wrap: anywhere; }
+#upload-status ul { margin: 4px 0 0; padding-left: 18px; }
+#upload-status.error, #peer-status.error { color: var(--bad); }
+#upload-status.warn { color: var(--warn); }
+#upload-status.ok, #peer-status.ok { color: var(--good); }
+
+.cell-input {
+  font: inherit; font-size: 14px; padding: 4px 6px; width: 84px;
+  border: 1px solid var(--border); border-radius: 5px; background: #fff; color: var(--text);
+  text-align: right; font-variant-numeric: tabular-nums;
+}
+select.cell-input { width: auto; max-width: 240px; text-align: left; }
+.cell-input.wide { width: 100%; min-width: 200px; text-align: left; }
+.cell-input:focus { outline: 2px solid var(--accent); border-color: var(--accent); }
+.icon-btn {
+  border: 0; background: none; color: var(--muted); font-size: 20px; line-height: 1;
+  cursor: pointer; padding: 2px 6px; border-radius: 4px;
+}
+.icon-btn:hover { background: var(--bad-soft); color: var(--bad); }
+.data-table tr.calc td { color: var(--muted); font-size: 13px; }
+.data-table tr.sub-total td { font-weight: 700; }
+.data-table tr.current td { background: var(--accent-soft); font-weight: 700; }
+.data-table tr.borrower-row td { background: var(--warn-soft); }
+.data-table.compact th, .data-table.compact td { padding: 5px 10px; }
+.card .big small { font-size: 16px; color: var(--muted); font-weight: 600; }
+.sub-head { font-size: 14px; margin: 16px 0 6px; }
+.top-gap { margin-top: 16px; }
+.chart-box.short { height: 200px; }
+.muted { color: var(--muted); font-size: 13px; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.peer-form { max-width: 560px; }
+.peer-commentary { font-size: 14px; }
+.legend-box { margin-top: 12px; font-size: 14px; }
+.legend-box summary { cursor: pointer; color: var(--accent); font-weight: 600; }
+.legend-box dt { font-weight: 600; margin-top: 10px; }
+.legend-box dd { margin: 2px 0 0; color: var(--muted); }
+.memo-text { margin-top: 12px; }
+.memo-text h3 { font-size: 15px; margin: 16px 0 4px; }
+.memo-text p, .memo-text li { font-size: 14px; }
+.memo-text ul { padding-left: 20px; margin: 4px 0; }
+
 /* ---------- Footer ---------- */
 .site-footer { color: var(--muted); font-size: 13px; padding: 8px 0 32px; }
 .site-footer p { margin: 4px 0; }
@@ -258,4 +310,9 @@ abbr.help {
   .site-header, .inputs-panel, #overview, #stress, #loan, .site-footer, .actions { display: none !important; }
   .layout { display: block; padding: 0; }
   .panel { border: 0; box-shadow: none; padding: 0; }
+  /* Private page: print the summary, tests and memo */
+  body.private #financials, body.private #addbacks, body.private #leverage,
+  body.private #rating, body.private #peers, .no-print { display: none !important; }
+  body.private .results { display: block; }
+  body.private #summary { margin-bottom: 16px; }
 }
