@@ -104,8 +104,6 @@ legend {
 .field input:focus, .field select:focus { outline: 2px solid var(--accent); outline-offset: 0; border-color: var(--accent); }
 
 .field small { color: var(--muted); font-weight: 400; }
-.sec-lookup { margin-bottom: 8px; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
-.sec-lookup .field { margin-bottom: 4px; }
 .lookup-row { display: flex; gap: 6px; }
 .lookup-row input {
   flex: 1; min-width: 0;
@@ -114,23 +112,6 @@ legend {
 }
 .lookup-row input:focus { outline: 2px solid var(--accent); border-color: var(--accent); }
 .btn:disabled { opacity: 0.6; cursor: wait; }
-#sec-status.error { color: var(--bad); }
-#sec-status.ok { color: var(--good); }
-
-.data-notes {
-  background: var(--warn-soft); border: 1px solid #f1d39d; border-radius: 8px;
-  padding: 10px 12px; margin-bottom: 14px; font-size: 13px;
-  overflow-wrap: anywhere; /* long SEC tag names can't push past the panel */
-}
-.data-notes strong { display: block; margin-bottom: 4px; }
-.data-notes ul { margin: 0; padding-left: 18px; }
-.data-notes li { margin: 2px 0; }
-
-.field input.missing { border-color: var(--bad); background: var(--bad-soft); }
-.field input.estimated { border-color: #e0a030; background: var(--warn-soft); }
-.field .flag { font-size: 11px; font-weight: 600; margin-left: 6px; }
-.field .flag.missing { color: var(--bad); }
-.field .flag.estimated { color: var(--warn); }
 
 abbr.help {
   display: inline-grid; place-items: center;
@@ -171,19 +152,6 @@ abbr.help {
 .badge.warn { background: var(--warn-soft); color: var(--warn); }
 .badge.bad { background: var(--bad-soft); color: var(--bad); }
 
-/* Altman gauge */
-.gauge { position: relative; height: 10px; border-radius: 5px; margin: 10px 0 4px; display: flex; overflow: hidden; }
-.gauge span { height: 100%; }
-.gauge .g-bad { background: var(--bad); opacity: 0.75; }
-.gauge .g-warn { background: #e0a030; opacity: 0.8; }
-.gauge .g-good { background: var(--good); opacity: 0.75; }
-.gauge-wrap { position: relative; }
-.gauge-marker {
-  position: absolute; top: -4px; width: 3px; height: 18px; background: var(--text);
-  border-radius: 2px; transform: translateX(-1px);
-}
-.gauge-labels { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); }
-
 /* ---------- Tables ---------- */
 .table-scroll { overflow-x: auto; }
 .data-table { width: 100%; border-collapse: collapse; font-size: 14px; }
@@ -203,18 +171,7 @@ abbr.help {
 .tier-3, .tier-4 { background: var(--warn-soft); color: var(--warn); }
 .tier-5, .tier-6 { background: var(--bad-soft); color: var(--bad); }
 
-/* ---------- Controls ---------- */
-.controls {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-  gap: 12px 20px;
-  margin-bottom: 16px;
-}
-.slider { display: grid; gap: 6px; font-size: 14px; font-weight: 500; }
-.slider output { font-weight: 700; color: var(--accent); margin-left: 4px; }
-.slider input { width: 100%; accent-color: var(--accent); }
-.loan-controls { grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); }
-
+/* ---------- Layout helpers ---------- */
 .split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 20px; align-items: start; }
 .chart-box { position: relative; height: 300px; }
 .chart-box.wide { height: 280px; margin-bottom: 16px; }
@@ -236,12 +193,8 @@ abbr.help {
 .decision.warn { background: var(--warn-soft); border-color: #f1d39d; }
 .decision.bad { background: var(--bad-soft); border-color: #f0b8b3; }
 .decision strong { font-size: 18px; display: block; }
-#memo-body h3 { font-size: 15px; margin: 16px 0 4px; }
-#memo-body p, #memo-body li { font-size: 14px; }
-#memo-body ul { padding-left: 20px; margin: 4px 0; }
 
-/* ---------- Private credit page ---------- */
-.site-nav a.nav-switch { border: 1px solid rgba(255, 255, 255, 0.5); font-weight: 600; }
+/* ---------- Underwriting page ---------- */
 .btn.secondary { background: #fff; color: var(--accent); }
 .btn.secondary:hover { background: var(--accent-soft); filter: none; }
 .file-btn { display: inline-block; }
@@ -300,19 +253,15 @@ select.cell-input { width: auto; max-width: 240px; text-align: left; }
 @media (max-width: 960px) {
   .layout { grid-template-columns: minmax(0, 1fr); }
   .inputs-panel { position: static; max-height: none; }
-  #inputs { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 0 20px; }
   .split { grid-template-columns: 1fr; }
 }
 
-/* ---------- Print: just the memo ---------- */
+/* ---------- Print: the summary, credit tests and memo ---------- */
 @media print {
   body { background: #fff; }
-  .site-header, .inputs-panel, #overview, #stress, #loan, .site-footer, .actions { display: none !important; }
-  .layout { display: block; padding: 0; }
+  .site-header, .inputs-panel, .site-footer, .actions, .no-print,
+  #financials, #addbacks, #leverage, #rating, #peers { display: none !important; }
+  .layout, .results { display: block; padding: 0; }
   .panel { border: 0; box-shadow: none; padding: 0; }
-  /* Private page: print the summary, tests and memo */
-  body.private #financials, body.private #addbacks, body.private #leverage,
-  body.private #rating, body.private #peers, .no-print { display: none !important; }
-  body.private .results { display: block; }
-  body.private #summary { margin-bottom: 16px; }
+  #summary { margin-bottom: 16px; }
 }
