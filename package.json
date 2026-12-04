@@ -1,0 +1,9 @@
+{
+  "name": "creditlens",
+  "private": true,
+  "type": "module",
+  "description": "Corporate credit analysis tool with SEC EDGAR data",
+  "engines": {
+    "node": ">=18"
+  }
+}

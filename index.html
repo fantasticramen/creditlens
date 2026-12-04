@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CreditLens · Corporate Credit Analyzer</title>
+  <meta name="description" content="Corporate credit analysis tool: credit ratios, Altman Z-score, implied rating, stress testing, loan covenants and an auto-generated credit memo.">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <div class="brand">
+        <span class="logo" aria-hidden="true">CL</span>
+        <div>
+          <h1>CreditLens</h1>
+          <p>Corporate credit analysis: ratios, Altman Z-score, implied rating, stress testing and loan covenants.</p>
+        </div>
+      </div>
+      <nav class="site-nav" aria-label="Sections">
+        <a href="#overview">Overview</a>
+        <a href="#stress">Stress test</a>
+        <a href="#loan">Loan &amp; covenants</a>
+        <a href="#memo">Credit memo</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap layout">
+    <!-- LEFT: inputs -->
+    <aside class="panel inputs-panel" aria-label="Company inputs">
+      <h2>Company</h2>
+      <form class="sec-lookup" id="sec-form" autocomplete="off">
+        <label class="field" for="sec-query">
+          <span>Look up a public company <small>(latest 10-K from SEC EDGAR)</small></span>
+        </label>
+        <div class="lookup-row">
+          <input id="sec-query" type="text" list="sec-suggestions" placeholder="Ticker or name, e.g. F or Ford" maxlength="60">
+          <button class="btn" id="sec-load" type="submit">Load</button>
+        </div>
+        <datalist id="sec-suggestions"></datalist>
+        <p id="sec-status" class="hint" role="status" aria-live="polite"></p>
+      </form>
+      <label class="field">
+        <span>Or pick a sample company</span>
+        <select id="company-select"></select>
+      </label>
+      <p id="company-description" class="hint"></p>
+      <div id="data-notes" class="data-notes" hidden></div>
+      <label class="field">
+        <span>Company name</span>
+        <input id="company-name" type="text" maxlength="60">
+      </label>
+      <label class="field">
+        <span>Altman model</span>
+        <select id="altman-model">
+          <option value="public">Z (public manufacturer)</option>
+          <option value="private">Z'' (non-manufacturer or private)</option>
+        </select>
+      </label>
+      <p class="hint">Figures in <strong>$ millions</strong>. Edit any number and the analysis updates instantly.</p>
+      <div id="inputs"></div>
+    </aside>
+
+    <!-- RIGHT: results -->
+    <div class="results">
+
+      <!-- 1. OVERVIEW -->
+      <section id="overview" class="panel">
+        <div class="section-head">
+          <h2>Credit overview</h2>
+          <p>Five weighted metrics are each placed in a tier from 1 (strongest) to 6 (weakest). The weighted score maps to an implied rating.</p>
+        </div>
+        <div class="cards">
+          <div class="card rating-card" id="rating-card"></div>
+          <div class="card" id="altman-card"></div>
+          <div class="card" id="other-ratios"></div>
+        </div>
+        <div class="table-scroll">
+          <table class="data-table" id="scorecard">
+            <thead>
+              <tr><th>Metric</th><th class="num">Value</th><th>Tier</th><th class="num">Weight</th><th>What it measures</th></tr>
+            </thead>
+            <tbody></tbody>
+            <tfoot></tfoot>
+          </table>
+        </div>
+      </section>
+
+      <!-- 2. STRESS TEST -->
+      <section id="stress" class="panel">
+        <div class="section-head">
+          <h2>Stress test</h2>
+          <p>What happens in a downturn? Shock EBITDA and interest rates and see how leverage, coverage and the rating hold up.</p>
+        </div>
+        <div class="controls">
+          <label class="slider">
+            <span>EBITDA decline <output id="out-decline"></output></span>
+            <input id="in-decline" type="range" min="0" max="60" step="5">
+          </label>
+          <label class="slider">
+            <span>Interest rate shock <output id="out-shock"></output></span>
+            <input id="in-shock" type="range" min="0" max="500" step="25">
+          </label>
+          <label class="slider">
+            <span>Floating-rate share of debt <output id="out-floating"></output></span>
+            <input id="in-floating" type="range" min="0" max="100" step="10">
+          </label>
+        </div>
+        <div class="split">
+          <div class="table-scroll">
+            <table class="data-table" id="stress-table">
+              <thead><tr><th>Metric</th><th class="num">Base case</th><th class="num">Stressed</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+          <div class="chart-box">
+            <canvas id="stress-chart" aria-label="Leverage and coverage as EBITDA declines"></canvas>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. LOAN & COVENANTS -->
+      <section id="loan" class="panel">
+        <div class="section-head">
+          <h2>New term loan &amp; covenants</h2>
+          <p>Size a new loan, build the amortization schedule and test it against financial covenants each year. Existing debt is assumed to stay flat and no EBITDA is credited from the new investment.</p>
+        </div>
+        <div class="controls loan-controls">
+          <label class="field"><span>Loan amount ($M)</span><input id="loan-amount" type="number" min="0" step="25"></label>
+          <label class="field"><span>Interest rate (%)</span><input id="loan-rate" type="number" min="0" step="0.25"></label>
+          <label class="field"><span>Term (years)</span><input id="loan-years" type="number" min="1" max="15" step="1"></label>
+          <label class="field"><span>Annual amortization (% of loan)</span><input id="loan-amort" type="number" min="0" max="100" step="5"></label>
+          <label class="field"><span>EBITDA growth (% a year)</span><input id="loan-growth" type="number" step="1"></label>
+          <label class="field"><span>Max leverage covenant (x)</span><input id="loan-maxlev" type="number" min="0" step="0.25"></label>
+          <label class="field"><span>Min coverage covenant (x)</span><input id="loan-mincov" type="number" min="0" step="0.25"></label>
+        </div>
+        <div class="cards" id="loan-summary"></div>
+        <div class="chart-box wide">
+          <canvas id="loan-chart" aria-label="Loan balance and leverage by year"></canvas>
+        </div>
+        <div class="table-scroll">
+          <table class="data-table" id="schedule">
+            <thead>
+              <tr>
+                <th>Year</th><th class="num">EBITDA</th><th class="num">Loan interest</th><th class="num">Principal</th>
+                <th class="num">Loan balance</th><th class="num">Debt / EBITDA</th><th class="num">EBITDA / Int.</th>
+                <th class="num">DSCR</th><th class="num">EBITDA cushion</th><th>Covenants</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <div class="actions">
+          <button type="button" class="btn" id="download-csv">Download schedule (CSV)</button>
+        </div>
+      </section>
+
+      <!-- 4. CREDIT MEMO -->
+      <section id="memo" class="panel">
+        <div class="section-head">
+          <h2>Credit memo</h2>
+          <p>An auto-generated summary that a credit analyst could hand to a credit committee.</p>
+        </div>
+        <div id="memo-body"></div>
+        <div class="actions">
+          <button type="button" class="btn" id="print-memo">Print or save as PDF</button>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>Educational project. The sample companies are fictional. The rating is an illustrative internal scorecard, not a rating-agency methodology, and nothing here is investment advice.</p>
+      <p><a href="tests.html">Run the unit tests</a></p>
+    </div>
+  </footer>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+  <script src="js/credit.js"></script>
+  <script src="js/companies.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
