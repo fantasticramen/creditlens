@@ -5,7 +5,7 @@ it pulls the latest 10-K financials from SEC EDGAR. It then scores the company's
 implied credit rating, stress-tests the result, sizes a new term loan against covenants and writes a credit memo
 with a lending recommendation.
 
-**Live demo:** `https://<your-project>.vercel.app` *(replace after deploying)*
+**Live demo:** [creditlens-one.vercel.app](https://creditlens-one.vercel.app) · try looking up `KO`, `DAL` or `MSFT`
 
 ## Features
 
