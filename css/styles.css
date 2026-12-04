@@ -120,6 +120,7 @@ legend {
 .data-notes {
   background: var(--warn-soft); border: 1px solid #f1d39d; border-radius: 8px;
   padding: 10px 12px; margin-bottom: 14px; font-size: 13px;
+  overflow-wrap: anywhere; /* long SEC tag names can't push past the panel */
 }
 .data-notes strong { display: block; margin-bottom: 4px; }
 .data-notes ul { margin: 0; padding-left: 18px; }
