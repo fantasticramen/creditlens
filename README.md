@@ -20,6 +20,24 @@ with a lending recommendation.
 
 Four fictional sample companies (from AA to CCC) are included for demos, and every input can be edited.
 
+## CreditLens Private: underwriting private companies
+
+Private companies don't file with the SEC, so lenders work from the numbers the borrower sends them. The
+[private credit page](https://creditlens-one.vercel.app/private.html) follows a direct lender's underwriting steps:
+
+| Section | What it does |
+|---|---|
+| **EBITDA add-backs** | Lists management's adjustments to EBITDA (deal fees, synergies, pro forma acquisitions…). Each category has a default lender haircut that can be overridden, and projected savings are capped at 20% of EBITDA. A waterfall chart bridges reported → lender → management EBITDA. |
+| **Leverage & debt capacity** | Shows leverage, coverage and fixed charge coverage (FCCR) on both management's and the lender's EBITDA, plus loan-to-value. Sizes the largest loan that meets the leverage and FCCR limits. |
+| **Internal risk rating** | 1–10 scale: 60% financial factors (leverage, FCCR, LTV, size, growth) and 40% analyst judgment (customer concentration, cyclicality, market position, management, sponsor). Maps to a probability of default; PD × loss given default = expected loss. |
+| **Pricing check** | Spread over SOFR minus expected loss, compared with a hurdle. |
+| **Public peer benchmark** | Pulls the latest 10-K of public peers from SEC EDGAR (reusing `lib/sec.js`) and compares margins and leverage. |
+| **Credit tests & memo** | Six policy tests give approve / approve with conditions / decline, with suggested conditions and covenant levels. |
+| **Excel template** | Download a template, fill in a real borrower and upload it. The file is read in the browser with SheetJS and never sent to a server. |
+
+Four fictional borrowers show different lessons: aggressive add-backs (Summit), a clean deal (Brightpath),
+a synergy cap that binds (Northstar) and a declining cyclical business that should be declined (Cascade).
+
 ## How the SEC data is mapped
 
 Companies tag each number in their filings with standard XBRL labels, but different companies use different
@@ -55,18 +73,24 @@ look at the industrial business on its own.
 
 - **Front end:** plain HTML, CSS and JavaScript with no build step, plus [Chart.js](https://www.chartjs.org/).
 - **API:** two serverless functions on Vercel (Node.js) that call SEC EDGAR, with responses cached for a day.
-- **Tests:** 34 unit tests for the financial math and the SEC data mapping. Open `tests.html` to run them.
+- **Excel:** [SheetJS](https://sheetjs.com/) reads and writes the private credit template in the browser.
+- **Tests:** 51 unit tests for the financial math, the private credit model and the SEC data mapping. Open `tests.html` to run them.
 
 ```
-index.html          page layout
-css/styles.css      styling (responsive, with a print layout for the memo)
-js/credit.js        financial calculations: ratios, scorecard, Altman, stress, loan schedule
-js/app.js           connects inputs to calculations and draws tables and charts
-js/companies.js     sample company data
+index.html             public company analyzer
+private.html           private credit underwriting
+css/styles.css         styling (responsive, with a print layout for the memos)
+js/credit.js           public company math: ratios, scorecard, Altman, stress, loan schedule
+js/app.js              public company page: inputs, tables and charts
+js/companies.js        sample public company data
+js/private-credit.js   private credit math: add-backs, leverage, capacity, rating, tests, Excel template
+js/private-app.js      private credit page: inputs, tables, charts, peers, upload/download
+js/private-borrowers.js  sample private borrowers (fictional)
+js/sec-client.js       calls the SEC API (or lib/sec.js directly when previewing locally)
 lib/sec.js          SEC EDGAR lookup and XBRL-to-model mapping
 api/company.js      serverless function: GET /api/company?ticker=F
 api/search.js       serverless function: GET /api/search?q=ford
-tests.html          test runner (js/tests.js, js/sec-tests.js)
+tests.html          test runner (js/tests.js, js/private-tests.js, js/sec-tests.js)
 ```
 
 ## Deploy (free)

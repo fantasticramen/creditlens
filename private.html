@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CreditLens Private · Private Credit Underwriting</title>
+  <meta name="description" content="Private credit underwriting tool: EBITDA add-back analysis, lender-adjusted leverage, debt capacity, internal risk rating with expected loss, pricing check and public peer benchmarking from SEC data.">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body class="private">
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <div class="brand">
+        <span class="logo" aria-hidden="true">CL</span>
+        <div>
+          <h1>CreditLens Private</h1>
+          <p>Underwrite a loan to a private company: test the earnings, size the debt, rate the risk and compare with public peers.</p>
+        </div>
+      </div>
+      <nav class="site-nav" aria-label="Sections">
+        <a href="#summary">Summary</a>
+        <a href="#financials">Financials</a>
+        <a href="#addbacks">EBITDA add-backs</a>
+        <a href="#leverage">Leverage &amp; capacity</a>
+        <a href="#rating">Risk rating</a>
+        <a href="#peers">Peers</a>
+        <a href="#memo">Memo</a>
+        <a href="index.html" class="nav-switch">← Public companies</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap layout">
+    <!-- LEFT: inputs -->
+    <aside class="panel inputs-panel" aria-label="Borrower inputs">
+      <h2>Borrower</h2>
+      <label class="field">
+        <span>Pick a sample borrower</span>
+        <select id="borrower-select"></select>
+      </label>
+      <p id="borrower-description" class="hint"></p>
+
+      <div class="excel-box">
+        <strong>Use your own numbers</strong>
+        <p class="hint">Download the Excel template, fill it in and upload it. Your file stays in your browser and is never sent anywhere.</p>
+        <div class="actions tight">
+          <button type="button" class="btn secondary" id="download-template">Download template</button>
+          <label class="btn secondary file-btn">Upload Excel
+            <input type="file" id="upload-file" accept=".xlsx,.xls,.csv" hidden>
+          </label>
+        </div>
+        <div id="upload-status" class="hint" role="status" aria-live="polite"></div>
+      </div>
+
+      <p class="hint">Figures in <strong>$ millions</strong>. Edit anything and the analysis updates instantly.</p>
+
+      <fieldset>
+        <legend>Profile</legend>
+        <label class="field"><span>Name</span><input type="text" data-path="name" maxlength="60"></label>
+        <label class="field"><span>Industry</span><select data-path="industry" id="industry-select"></select></label>
+        <label class="field"><span>Owner / sponsor</span><input type="text" data-path="sponsor" maxlength="60"></label>
+        <label class="field"><span>Cash ($M)</span><input type="number" step="0.5" min="0" data-path="cash"></label>
+        <label class="field"><span>Cash taxes, last 12 months ($M)</span><input type="number" step="0.1" min="0" data-path="cashTaxes"></label>
+      </fieldset>
+
+      <fieldset>
+        <legend>Loan request</legend>
+        <label class="field"><span>Loan amount ($M)</span><input type="number" step="5" min="0" data-path="loan.amount"></label>
+        <label class="field"><span>Other debt staying in place ($M)</span><input type="number" step="1" min="0" data-path="loan.otherDebt"></label>
+        <label class="field"><span>Enterprise value ($M) <abbr class="help" title="What the whole business is worth, usually the purchase price or a multiple of EBITDA. Used for loan-to-value.">?</abbr></span><input type="number" step="10" min="0" data-path="loan.enterpriseValue"></label>
+        <label class="field"><span>Spread over SOFR (bps) <abbr class="help" title="The lender's margin above the base rate. 100 bps = 1%.">?</abbr></span><input type="number" step="25" min="0" data-path="loan.spreadBps"></label>
+        <label class="field"><span>Annual amortization (% of loan)</span><input type="number" step="0.5" min="0" max="100" data-path="loan.amortPct" data-scale="100"></label>
+        <label class="field"><span>Seniority</span>
+          <select data-path="loan.seniority">
+            <option value="first-lien">First lien / unitranche</option>
+            <option value="second-lien">Second lien</option>
+          </select>
+        </label>
+      </fieldset>
+
+      <fieldset>
+        <legend>Lender policy</legend>
+        <label class="field"><span>SOFR base rate (%)</span><input type="number" step="0.25" min="0" data-policy="sofr" data-scale="100"></label>
+        <label class="field"><span>Max lender leverage (x)</span><input type="number" step="0.25" min="0" data-policy="maxLeverage"></label>
+        <label class="field"><span>Min FCCR (x)</span><input type="number" step="0.05" min="0" data-policy="minFccr"></label>
+        <label class="field"><span>Max loan-to-value (%)</span><input type="number" step="5" min="0" max="100" data-policy="maxLtv" data-scale="100"></label>
+        <label class="field"><span>Hurdle spread after expected loss (bps)</span><input type="number" step="25" min="0" data-policy="hurdleBps"></label>
+      </fieldset>
+    </aside>
+
+    <!-- RIGHT: results -->
+    <div class="results">
+
+      <!-- 1. SUMMARY -->
+      <section id="summary" class="panel">
+        <div class="section-head">
+          <h2>Deal summary</h2>
+          <p>The answer first: does this loan meet the lending policy, and how far apart are management's numbers and the lender's?</p>
+        </div>
+        <div id="decision" class="decision"></div>
+        <div class="cards" id="summary-cards"></div>
+      </section>
+
+      <!-- 2. FINANCIALS -->
+      <section id="financials" class="panel">
+        <div class="section-head">
+          <h2>Borrower financials</h2>
+          <p>Private companies share their numbers directly with lenders. LTM means "last twelve months", the most recent full year of results. Edit any cell.</p>
+        </div>
+        <div class="table-scroll">
+          <table class="data-table" id="fin-table"></table>
+        </div>
+        <div class="chart-box wide top-gap">
+          <canvas id="fin-chart" aria-label="Revenue and EBITDA by period"></canvas>
+        </div>
+      </section>
+
+      <!-- 3. ADD-BACKS -->
+      <section id="addbacks" class="panel">
+        <div class="section-head">
+          <h2>EBITDA add-backs</h2>
+          <p>Management adds costs back to EBITDA that it says won't happen again. The lender decides how much of each to believe. A <strong>haircut</strong> is the share the lender cuts: 0% accepts it in full, 100% rejects it.</p>
+        </div>
+        <div class="table-scroll">
+          <table class="data-table" id="ab-table">
+            <thead>
+              <tr><th>Add-back</th><th>Category</th><th class="num">Amount ($M)</th><th>Lender haircut</th><th class="num">Accepted ($M)</th><th><span class="sr-only">Remove</span></th></tr>
+            </thead>
+            <tbody></tbody>
+            <tfoot></tfoot>
+          </table>
+        </div>
+        <div class="actions">
+          <button type="button" class="btn secondary" id="ab-add">+ Add an add-back</button>
+        </div>
+        <p id="ab-cap-note" class="hint"></p>
+        <div class="chart-box wide">
+          <canvas id="ab-chart" aria-label="Bridge from reported EBITDA to lender EBITDA"></canvas>
+        </div>
+        <details class="legend-box">
+          <summary>What each category means and its default haircut</summary>
+          <dl id="ab-legend"></dl>
+        </details>
+      </section>
+
+      <!-- 4. LEVERAGE & CAPACITY -->
+      <section id="leverage" class="panel">
+        <div class="section-head">
+          <h2>Leverage, coverage &amp; debt capacity</h2>
+          <p>The same loan looks very different on management's EBITDA and on the lender's. Debt capacity is the largest loan that still meets the policy.</p>
+        </div>
+        <div class="table-scroll">
+          <table class="data-table" id="lev-table">
+            <thead><tr><th>Metric</th><th class="num">Management view</th><th class="num">Lender view</th><th>What it means</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <div class="cards top-gap" id="lev-cards"></div>
+        <div class="split">
+          <div class="table-scroll">
+            <table class="data-table" id="cap-table">
+              <thead><tr><th>Debt capacity</th><th class="num">Max loan ($M)</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+          <div class="chart-box short">
+            <canvas id="cap-chart" aria-label="Requested loan versus maximum loan under each policy limit"></canvas>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. RISK RATING -->
+      <section id="rating" class="panel">
+        <div class="section-head">
+          <h2>Internal risk rating &amp; expected loss</h2>
+          <p>Private lenders rate each loan on their own 1–10 scale: 60% from the numbers, 40% from the analyst's judgment. The rating gives a probability of default (PD). PD × loss given default (LGD) = expected loss.</p>
+        </div>
+        <div class="cards" id="rating-cards"></div>
+        <div class="split">
+          <div>
+            <h3 class="sub-head">Financial factors (60%)</h3>
+            <div class="table-scroll">
+              <table class="data-table" id="fin-factors">
+                <thead><tr><th>Factor</th><th class="num">Value</th><th>Tier</th><th class="num">Weight</th></tr></thead>
+                <tbody></tbody>
+                <tfoot></tfoot>
+              </table>
+            </div>
+            <h3 class="sub-head">Judgment factors (40%): score 1 (strong) to 5 (weak)</h3>
+            <div class="table-scroll">
+              <table class="data-table" id="qual-factors">
+                <thead><tr><th>Factor</th><th>Score</th><th>Guide</th></tr></thead>
+                <tbody></tbody>
+                <tfoot></tfoot>
+              </table>
+            </div>
+          </div>
+          <div>
+            <h3 class="sub-head">Rating scale</h3>
+            <div class="table-scroll">
+              <table class="data-table compact" id="rating-scale">
+                <thead><tr><th>Grade</th><th>About like</th><th class="num">1-year PD</th></tr></thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 6. PEERS -->
+      <section id="peers" class="panel">
+        <div class="section-head">
+          <h2>Public peer benchmark</h2>
+          <p>Private companies have no public data, but similar public companies do. This pulls their latest 10-K from SEC EDGAR to check whether the borrower's margins and leverage are normal for its industry.</p>
+        </div>
+        <form class="lookup-row peer-form" id="peer-form" autocomplete="off">
+          <input id="peer-tickers" type="text" aria-label="Peer tickers, separated by commas" maxlength="80">
+          <button class="btn" id="peer-load" type="submit">Load peers</button>
+        </form>
+        <p id="peer-status" class="hint" role="status" aria-live="polite"></p>
+        <div class="table-scroll">
+          <table class="data-table" id="peer-table">
+            <thead><tr><th>Company</th><th class="num">Revenue ($M)</th><th class="num">EBITDA margin</th><th class="num">Debt / EBITDA</th><th class="num">EBITDA / interest</th><th class="num">Capex / revenue</th></tr></thead>
+            <tbody></tbody>
+            <tfoot></tfoot>
+          </table>
+        </div>
+        <p id="peer-commentary" class="peer-commentary"></p>
+        <div class="chart-box wide" id="peer-chart-box" hidden>
+          <canvas id="peer-chart" aria-label="Debt to EBITDA, borrower versus public peers"></canvas>
+        </div>
+      </section>
+
+      <!-- 7. MEMO -->
+      <section id="memo" class="panel">
+        <div class="section-head">
+          <h2>Credit tests &amp; memo</h2>
+          <p>Each test is checked against the lender policy on the left. One fail means decline or restructure; a watch item means approve with conditions.</p>
+        </div>
+        <div class="table-scroll">
+          <table class="data-table" id="test-table">
+            <thead><tr><th>Test</th><th class="num">Result</th><th>Policy</th><th>Status</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <div id="pmemo-body" class="memo-text"></div>
+        <div class="actions no-print">
+          <button type="button" class="btn" id="print-memo">Print or save as PDF</button>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>Educational project. The sample borrowers are fictional. The rating, default probabilities and policy limits are illustrative, not any lender's methodology, and nothing here is investment advice.</p>
+      <p><a href="index.html">Public company analyzer</a> · <a href="tests.html">Run the unit tests</a></p>
+    </div>
+  </footer>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  <script src="js/sec-client.js"></script>
+  <script src="js/private-credit.js"></script>
+  <script src="js/private-borrowers.js"></script>
+  <script src="js/private-app.js"></script>
+</body>
+</html>
